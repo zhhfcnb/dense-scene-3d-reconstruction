@@ -106,6 +106,22 @@ python scripts/run_demo.py --dataset gerrard_hall --run latest
 
 The default mode opens report images and the Open3D interactive viewer. `--no-gui` validates and prints all artifacts for automated environments.
 
+## Local Web UI
+
+For the full input-to-result demo, click **Create a reconstruction** on the Story stage homepage. Choose **Load a saved result** for an immediate precomputed demo, **Reconstruct a local dataset** for a real public/collected-scene run, or **Select your photographs** to upload one scene. Confirm the real run, watch stage events and elapsed time, and the processed point cloud opens automatically after success. Smoke uses 30 images; Standard uses 60. Uploads accept JPG/JPEG/PNG with limits of 120 files, 20 MB per file and 500 MB per scene.
+
+Start the complete local presentation UI with one command:
+
+```bash
+python scripts/run_ui.py
+```
+
+On a fresh clone, first install frontend dependencies with `npm ci` in `ui/frontend/` (Node.js 22.18+ or 24+). The launcher builds the UI automatically when needed. See [ui/README.md](ui/README.md) for setup and validation details. Datasets and saved reconstruction results are not included in Git.
+
+The launcher serves the production React build and FastAPI adapter at `http://127.0.0.1:8000`. The Dashboard, historical Run selector, Three.js point-cloud viewer, experiments, calibration evidence, reconstruction controls, and full-screen Demo Mode all read the existing project outputs. No reconstruction starts automatically.
+
+The default **Story stage** now provides six English chapters: Input images → Feature matching → Sparse structure → Dense surface → Compare in 3D → Experiments. Click **Present this story** for a clean Demo Day layout. In **Compare in 3D**, drag either model to rotate both, right-drag to pan both, and scroll to zoom both. Shared view presets reset or reposition both cameras. The point-size slider changes the display only; original PLY files and recorded metrics remain intact. The run selector is available inside presentation mode.
+
 ## View Results
 
 Each run is saved under `results/runs/<run_id>/`. To interactively rotate, zoom, and pan the verified processed point cloud:

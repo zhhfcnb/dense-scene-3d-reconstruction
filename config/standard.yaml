@@ -1,0 +1,12 @@
+dataset: gerrard_hall
+preset: standard
+max_images: 60
+max_dimension: 1800
+camera_model: SIMPLE_RADIAL
+matcher: sequential
+feature_pair_offset: 1
+voxel_size: 0.01
+statistical_nb_neighbors: 20
+statistical_std_ratio: 2.0
+openmvs_resolution_level: 1
+openmvs_max_threads: 6

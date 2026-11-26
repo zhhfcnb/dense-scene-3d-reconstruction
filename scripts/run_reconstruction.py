@@ -58,6 +58,7 @@ def main() -> int:
     raw_dir = args.input_dir.resolve() if args.input_dir else ROOT / "data" / "public" / args.dataset / "raw"
     smoke_dir = ROOT / "data" / "processed" / args.dataset / args.preset / "images"
     run_dir = new_run_directory(ROOT / "results" / "runs")
+    print(f"Run directory: {run_dir}", flush=True)
     (run_dir / "config_used.yaml").write_text(args.config.read_text(), encoding="utf-8")
     metrics = {
         "dataset": args.dataset,
@@ -67,6 +68,7 @@ def main() -> int:
     }
     total_started = time.perf_counter()
     try:
+        print("UI_STAGE: Preparing images", flush=True)
         images = prepare_smoke_dataset(raw_dir, smoke_dir, int(config["max_images"]), int(config["max_dimension"]))
         records = validate_images(smoke_dir)
         metrics["input_images"] = len(records)
@@ -78,16 +80,19 @@ def main() -> int:
         if not colmap:
             raise RuntimeError("COLMAP is not installed or not on PATH")
         database = run_dir / "database.db"
+        print("UI_STAGE: Feature extraction", flush=True)
         metrics["feature_extraction_seconds"] = run_command([
             colmap, "feature_extractor", "--database_path", str(database), "--image_path", str(smoke_dir),
             "--ImageReader.camera_model", str(config["camera_model"]), "--ImageReader.single_camera", "1",
             "--FeatureExtraction.use_gpu", "0",
         ], run_dir / "logs" / "colmap_feature_extractor.log")
         matcher = "sequential_matcher" if config.get("matcher") == "sequential" else "exhaustive_matcher"
+        print("UI_STAGE: Feature matching", flush=True)
         metrics["matching_seconds"] = run_command([
             colmap, matcher, "--database_path", str(database), "--FeatureMatching.use_gpu", "0",
         ], run_dir / "logs" / "colmap_matcher.log")
         sparse_dir = run_dir / "sparse"
+        print("UI_STAGE: Sparse reconstruction", flush=True)
         metrics["sparse_runtime_seconds"] = run_command([
             colmap, "mapper", "--database_path", str(database), "--image_path", str(smoke_dir),
             "--output_path", str(sparse_dir),
@@ -102,6 +107,7 @@ def main() -> int:
         })
         metrics["sparse_point_cloud"] = "sparse/sparse.ply"
         if not args.skip_dense:
+            print("UI_STAGE: Dense reconstruction", flush=True)
             dense_dir = run_dir / "dense"
             metrics["undistort_seconds"] = run_command([
                 colmap, "image_undistorter", "--image_path", str(smoke_dir),
@@ -119,6 +125,7 @@ def main() -> int:
                     "--workspace_format", "COLMAP", "--input_type", "geometric", "--output_path", str(fused),
                 ], run_dir / "logs" / "colmap_stereo_fusion.log")
                 processed = dense_dir / "fused_processed.ply"
+                print("UI_STAGE: Point cloud processing", flush=True)
                 metrics.update(process_point_cloud(fused, processed, float(config["voxel_size"])))
                 metrics.update({
                     "dense_backend": "COLMAP",
@@ -136,6 +143,7 @@ def main() -> int:
                     voxel_size=float(config["voxel_size"]),
                 ))
         metrics["status"] = "PASS"
+        print("UI_STAGE: Complete", flush=True)
     except Exception as exc:
         metrics["status"] = "FAIL"
         metrics["error"] = str(exc)

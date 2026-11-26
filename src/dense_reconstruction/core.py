@@ -263,6 +263,7 @@ def run_openmvs_dense(
     ], run_dir / "logs" / "openmvs_densify.log")
     raw_path = dense_dir / "scene_dense.ply"
     processed_path = dense_dir / "scene_dense_processed.ply"
+    print("UI_STAGE: Point cloud processing", flush=True)
     result = process_point_cloud(raw_path, processed_path, voxel_size)
     result.update({
         "openmvs_interface_seconds": interface_seconds,
